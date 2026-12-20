@@ -44,7 +44,7 @@ function tick(analyser, data) {
     if (activeStart === null) activeStart = now;
   } else if (activeStart !== null) {
     const durationMs = Math.round(now - activeStart);
-    if (durationMs >= 200) {
+    if (durationMs >= 50) {
       logs.unshift({
         timestamp: new Date().toISOString(),
         durationMs,
