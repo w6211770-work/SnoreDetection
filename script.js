@@ -27,12 +27,18 @@
     async start() {
       if (this.isRunning) return;
 
+      // this.stream = await navigator.mediaDevices.getUserMedia({
+      //   audio: {
+      //     echoCancellation: false,
+      //     noiseSuppression: false,
+      //     autoGainControl: false,
+      //   },
+      //   video: false,
+      // });
+
+      // 検証用：まずはブラウザ/OS側の標準設定でどうなるか見る
       this.stream = await navigator.mediaDevices.getUserMedia({
-        audio: {
-          echoCancellation: false,
-          noiseSuppression: false,
-          autoGainControl: false,
-        },
+        audio: true,
         video: false,
       });
 
