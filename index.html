@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>いびき検知</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <main class="container"></main>
+        <h1>いびき検知</h1>
+        <p>いびきを検知した時刻を記録します</p>
+
+        <div class="controls">
+            <button id="toggleBtn" type="button">検知を開始</button>
+            <button id="clearBtn" type="button">履歴を削除</button>
+        </div>
+
+        <p id="status" aria-live="polite">待機中</p>
+
+        <label class="threshold-label">
+            感度倍率: <span id="snrValue">3.5</span>
+            <input id="snrRange" type="range" min="1.5" max="8.0" step="0.5" value="3.5">
+        </label>
+
+        <ul id="list"></ul>
+    </main>
+
+    <script src="script.js" type="module"></script>
+</body>
+
+</html>
