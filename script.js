@@ -37,10 +37,18 @@
       });
 
       this.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (this.audioCtx.state === 'suspended') {
+        await this.audioCtx.resume();
+      }
       const source = this.audioCtx.createMediaStreamSource(this.stream);
+      const gainNode = this.audioCtx.createGain();
+      gainNode.gain.value = 15; // 端末に合わせて 5〜30 で調整
+
       const analyser = this.audioCtx.createAnalyser();
       analyser.fftSize = 2048;
-      source.connect(analyser);
+
+      source.connect(gainNode);
+      gainNode.connect(analyser);
 
       const data = new Uint8Array(analyser.fftSize);
       const freqData = new Uint8Array(analyser.frequencyBinCount);
