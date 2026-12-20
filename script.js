@@ -42,7 +42,7 @@
       }
       const source = this.audioCtx.createMediaStreamSource(this.stream);
       const gainNode = this.audioCtx.createGain();
-      gainNode.gain.value = 5; // 端末に合わせて 5〜30 で調整
+      gainNode.gain.value = 30; // 端末に合わせて 5〜30 で調整
 
       const analyser = this.audioCtx.createAnalyser();
       analyser.fftSize = 2048;
