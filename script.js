@@ -31,7 +31,7 @@
         audio: {
           echoCancellation: false,
           noiseSuppression: true,
-          autoGainControl: false,
+          autoGainControl: true,
         },
         video: false,
       });
