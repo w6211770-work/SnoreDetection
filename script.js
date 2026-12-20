@@ -4,6 +4,7 @@ class SnoreDetector {
   constructor(options = {}) {
     this.noiseFloor = 0.01;
     this.snrMultiplier = options.snrMultiplier ?? 3.5;
+  　this.minThreshold = options.minThreshold ?? 0.002;
     this.minDurationMs = options.minDurationMs ?? 400;
     this.maxDurationMs = options.maxDurationMs ?? 4000;
     this.minGapMs = options.minGapMs ?? 300;
@@ -62,8 +63,12 @@ class SnoreDetector {
 
       const lowMidRatio = this.calcLowMidRatio(freqData, this.audioCtx.sampleRate);
       const now = performance.now();
-      const dynamicThreshold = Math.max(this.noiseFloor * this.snrMultiplier, 0.03);
+      const dynamicThreshold = Math.max(
+        this.noiseFloor * this.snrMultiplier,
+        this.minThreshold
+      );
       const isLoud = rms >= dynamicThreshold && lowMidRatio > 0.35;
+      
 
       // 約150msごとにデバッグ情報を通知（ここに置く）
       if (now - this.lastDebugAt > 150) {
@@ -161,6 +166,7 @@ let logs = loadLogs();
 
 const detector = new SnoreDetector({
   snrMultiplier: Number(snrRange.value),
+  minThreshold: 0.003,
   onDebug: (info) => {
     debugEl.textContent =
       `rms: ${info.rms} | th: ${info.threshold} | ratio: ${info.lowMidRatio} | floor: ${info.noiseFloor}`;
