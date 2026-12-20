@@ -24,21 +24,6 @@ class SpanSnoreDetector {
   }
 
   async start() {
-    if (!toggleBtn || !statusEl || !debugEl || !listEl || !spanRange || !spanValue) {
-      console.error('DOM要素が見つかりません', {
-        toggleBtn, statusEl, debugEl, listEl, spanRange, spanValue,
-      });
-    }
-
-    toggleBtn?.addEventListener('click', async () => {
-      statusEl.textContent = 'クリック検知...';
-      if (!navigator.mediaDevices?.getUserMedia) {
-        statusEl.textContent = 'この環境ではマイクAPIが使えません（HTTPS/localhostを確認）';
-        return;
-      }
-      // 以下、既存の start() / stop() 処理
-    });
-    
     if (this.isRunning) return;
 
     this.stream = await navigator.mediaDevices.getUserMedia({
@@ -160,6 +145,7 @@ class SpanSnoreDetector {
 }
 
 // --- UI / オフライン保存 ---
+// --- UI / オフライン保存 ---
 const toggleBtn = document.getElementById('toggleBtn');
 const clearBtn = document.getElementById('clearBtn');
 const statusEl = document.getElementById('status');
@@ -167,6 +153,12 @@ const debugEl = document.getElementById('debug');
 const listEl = document.getElementById('list');
 const spanRange = document.getElementById('spanRange');
 const spanValue = document.getElementById('spanValue');
+
+if (!toggleBtn || !statusEl || !debugEl || !listEl || !spanRange || !spanValue) {
+  console.error('DOM要素が見つかりません', {
+    toggleBtn, statusEl, debugEl, listEl, spanRange, spanValue,
+  });
+}
 
 let wakeLock = null;
 let logs = loadLogs();
