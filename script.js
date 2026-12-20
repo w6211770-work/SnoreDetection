@@ -9,6 +9,9 @@ class SnoreDetector {
     this.minGapMs = options.minGapMs ?? 300;
     this.maxGapMs = options.maxGapMs ?? 8000;
     this.onEvent = options.onEvent;
+    // ●--- SnoreDetector 側（constructor に追加）---
+    this.onDebug = options.onDebug;
+    this.lastDebugAt = 0;
 
     this.audioCtx = null;
     this.stream = null;
@@ -61,6 +64,17 @@ class SnoreDetector {
       const now = performance.now();
       const dynamicThreshold = Math.max(this.noiseFloor * this.snrMultiplier, 0.03);
       const isLoud = rms >= dynamicThreshold && lowMidRatio > 0.35;
+
+      // 約150msごとにデバッグ情報を通知（ここに置く）
+      if (now - this.lastDebugAt > 150) {
+        this.lastDebugAt = now;
+        this.onDebug?.({
+          rms: Number(rms.toFixed(4)),
+          threshold: Number(dynamicThreshold.toFixed(4)),
+          lowMidRatio: Number(lowMidRatio.toFixed(2)),
+          noiseFloor: Number(this.noiseFloor.toFixed(4)),
+        });
+      }
 
       if (isLoud) {
         if (this.activeStart === null) {
@@ -139,15 +153,21 @@ const statusEl = document.getElementById('status');
 const listEl = document.getElementById('list');
 const snrRange = document.getElementById('snrRange');
 const snrValue = document.getElementById('snrValue');
+// ●
+const debugEl = document.getElementById('debug');
 
 let wakeLock = null;
 let logs = loadLogs();
 
 const detector = new SnoreDetector({
   snrMultiplier: Number(snrRange.value),
+  onDebug: (info) => {
+    debugEl.textContent =
+      `rms: ${info.rms} | th: ${info.threshold} | ratio: ${info.lowMidRatio} | floor: ${info.noiseFloor}`;
+  },
   onEvent: (event) => {
     logs.unshift(event);
-    logs = logs.slice(0, 500); // 上限管理
+    logs = logs.slice(0, 500);
     saveLogs(logs);
     renderList();
   },
