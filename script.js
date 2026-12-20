@@ -30,8 +30,8 @@
       this.stream = await navigator.mediaDevices.getUserMedia({
         audio: {
           echoCancellation: false,
-          noiseSuppression: true,
-          autoGainControl: true,
+          noiseSuppression: false,
+          autoGainControl: false,
         },
         video: false,
       });
@@ -55,10 +55,16 @@
         analyser.getByteTimeDomainData(data);
         analyser.getByteFrequencyData(freqData);
 
+        // tick() 内（data 取得後）
+        let minVal = 255;
+        let maxVal = 0;
         let sumSq = 0;
         for (let i = 0; i < data.length; i++) {
-          const v = (data[i] - 128) / 128;
-          sumSq += v * v;
+          const v = data[i];
+          if (v < minVal) minVal = v;
+          if (v > maxVal) maxVal = v;
+          const norm = (v - 128) / 128;
+          sumSq += norm * norm;
         }
         const rms = Math.sqrt(sumSq / data.length);
         
@@ -77,7 +83,8 @@
         // 切り分け中は ratio 条件を緩めるか外して確認すると原因が追いやすい
         const isLoud = level >= dynamicThreshold;
 
-        // 約150msごとにデバッグ情報を通知（ここに置く）
+        
+        // 約150msごとにデバッグ情報を通知
         if (now - this.lastDebugAt > 150) {
           this.lastDebugAt = now;
           this.onDebug?.({
@@ -85,17 +92,17 @@
             threshold: Number(dynamicThreshold.toFixed(4)),
             lowMidRatio: Number(lowMidRatio.toFixed(2)),
             noiseFloor: Number(this.noiseFloor.toFixed(4)),
+            span: maxVal - minVal,
+            ctxState: this.audioCtx?.state ?? 'none',
           });
         }
 
         if (isLoud) {
-          if (isLoud) {
-            if (this.activeStart === null) {
-              this.activeStart = now;
-              this.peakRms = level;
-            } else {
-              this.peakRms = Math.max(this.peakRms, level);
-            }
+          if (this.activeStart === null) {
+            this.activeStart = now;
+            this.peakRms = level;
+          } else {
+            this.peakRms = Math.max(this.peakRms, level);
           }
         } else {
           if (this.activeStart !== null) {
@@ -177,8 +184,9 @@
     snrMultiplier: Number(snrRange.value),
     minThreshold: 0.003,
     onDebug: (info) => {
+      // 例: 音を出した瞬間の min/max/state を確認
       debugEl.textContent =
-        `rms: ${info.rms} | th: ${info.threshold} | ratio: ${info.lowMidRatio} | floor: ${info.noiseFloor}`;
+        `rms: ${info.rms} | th: ${info.threshold} | span: ${info.span} | state: ${info.ctxState}`;
     },
     onEvent: (event) => {
       logs.unshift(event);
